@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carta para Mamá 💐</title>
+
+  <style>
+    :root{
+      --bg1:#fff1f2;
+      --bg2:#fde68a;
+      --ink:#111827;
+      --muted:#6b7280;
+
+      --paper:#fffaf2;
+      --paper2:#fff7ed;
+      --accent:#e11d48;
+      --gold:#b45309;
+
+      --shadow: 0 18px 45px rgba(0,0,0,.18);
+      --shadow2: 0 10px 22px rgba(0,0,0,.10);
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--ink);
+      min-height:100vh;
+      overflow:hidden;
+      background:
+        radial-gradient(1200px 700px at 18% 8%, var(--bg2), transparent 60%),
+        radial-gradient(900px 600px at 82% 25%, #fbcfe8, transparent 55%),
+        linear-gradient(135deg, var(--bg1), #ffffff);
+    }
+
+    /* Reproductor arriba a la derecha */
+    .top-right-player{
+      position:fixed;
+      top:14px;
+      right:14px;
+      width:min(320px, 92vw);
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(10px);
+      border:1px solid rgba(0,0,0,.08);
+      border-radius:18px;
+      box-shadow: var(--shadow2);
+      padding:10px;
+      z-index: 80;
+    }
+    .top-right-player .title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:6px 6px 10px;
+      font-weight:900;
+    }
+    .top-right-player .hint{
+      font-size:.9rem;
+      color:var(--muted);
+      font-weight:600;
+      padding:0 6px 8px;
+      line-height:1.35;
+    }
+    .top-right-player video{
+      width:100%;
+      border-radius:14px;
+      display:block;
+      background:#000;
+      border:1px solid rgba(0,0,0,.10);
+    }
+
+    .stage{
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding: 28px 18px;
+    }
+
+    .envelope-wrap{
+      width:min(1050px, 96vw);
+      display:grid;
+      place-items:center;
+      position:relative;
+    }
+
+    .envelope{
+      width:min(760px, 96vw);
+      height:min(460px, 62vh);
+      position:relative;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      transform-style: preserve-3d;
+      perspective: 1200px;
+      overflow: visible;
+    }
+
+    .env-base{
+      position:absolute;
+      inset:0;
+      background: linear-gradient(180deg, #ffffff, #fff7ed);
+      border:1px solid rgba(0,0,0,.09);
+      border-radius: 26px;
+      overflow:hidden;
+      z-index: 1;
+    }
+    .env-base:before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(900px 360px at 15% 0%, rgba(225,29,72,.10), transparent 60%),
+        radial-gradient(900px 360px at 85% 30%, rgba(245,158,11,.10), transparent 55%);
+      pointer-events:none;
+    }
+
+    .flap{
+      position:absolute;
+      left:0; right:0;
+      top:0;
+      height:58%;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 900ms cubic-bezier(.2,.8,.2,1);
+      z-index: 6;
+    }
+    .flap:before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: linear-gradient(180deg, #fff, #fff3e6);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      border:1px solid rgba(0,0,0,.08);
+      border-bottom:none;
+      box-shadow: 0 10px 20px rgba(0,0,0,.05);
+    }
+
+    .front{
+      position:absolute;
+      inset:0;
+      border-radius: 26px;
+      z-index: 5;
+      overflow:hidden;
+      background: rgba(255,255,255,.92);
+    }
+    .tri-bottom{
+      position:absolute;
+      left:0; right:0;
+      bottom:-2px;
+      height:66%;
+      background: linear-gradient(180deg, #fff, #fff3ea);
+      clip-path: polygon(0 100%, 50% 0, 100% 100%);
+      border-top:1px solid rgba(0,0,0,.06);
+    }
+    .tri-left{
+      position:absolute;
+      left:-2px;
+      bottom:-2px;
+      width:55%;
+      height:72%;
+      background: linear-gradient(180deg, #fff, #fff1e6);
+      clip-path: polygon(0 100%, 100% 0, 100% 100%);
+      border-right:1px solid rgba(0,0,0,.05);
+    }
+    .tri-right{
+      position:absolute;
+      right:-2px;
+      bottom:-2px;
+      width:55%;
+      height:72%;
+      background: linear-gradient(180deg, #fff, #fff1e6);
+      clip-path: polygon(0 0, 100% 100%, 0 100%);
+      border-left:1px solid rgba(0,0,0,.05);
+    }
+
+    .seal{
+      position:absolute;
+      left:50%;
+      top:52%;
+      transform: translate(-50%, -50%);
+      width: 96px;
+      height: 96px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #fb7185, #e11d48);
+      box-shadow: 0 18px 28px rgba(225,29,72,.25);
+      border: 1px solid rgba(0,0,0,.08);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      z-index: 10;
+      transition: transform .15s ease, opacity .3s ease;
+      user-select:none;
+    }
+    .seal:hover{ transform: translate(-50%, -50%) scale(1.04); }
+    .seal .heart{ font-size: 2rem; filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
+
+    .tap-hint{
+      position:absolute;
+      left:50%;
+      top:72%;
+      transform: translateX(-50%);
+      z-index: 9;
+      color: var(--muted);
+      font-weight:700;
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(8px);
+      border:1px solid rgba(0,0,0,.08);
+      border-radius:999px;
+      padding:10px 14px;
+      box-shadow: var(--shadow2);
+      text-align:center;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    /* Carta */
+    .letter{
+      position:absolute;
+      left:50%;
+      top:62%;
+      transform: translate(-50%, 40%);
+      width: min(640px, 88vw);
+      height: min(420px, 56vh);
+      background: linear-gradient(180deg, var(--paper), var(--paper2));
+      border-radius: 22px;
+      border:1px solid rgba(0,0,0,.09);
+      box-shadow: 0 20px 38px rgba(0,0,0,.15);
+      padding: 22px 22px;
+      overflow:auto;
+
+      z-index: 2;
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+
+      transition: transform 900ms cubic-bezier(.2,.8,.2,1), opacity 500ms ease, visibility 0ms linear 500ms;
+    }
+    .letter h1{
+      margin:0 0 8px;
+      font-size: clamp(1.55rem, 3vw, 2.1rem);
+      letter-spacing:-.02em;
+    }
+    .letter h1 span{ color: var(--accent); }
+    .letter p{
+      margin: 0 0 12px;
+      line-height:1.85;
+      font-size:1.05rem;
+      color:#2b2b2b;
+    }
+    .letter .quote{
+      margin: 14px 0;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background:#fff;
+      border:1px dashed rgba(0,0,0,.18);
+      font-weight:700;
+    }
+    .letter .sig{
+      margin-top:10px;
+      font-weight:900;
+      color: var(--gold);
+    }
+
+    /* ===== FOTOS (flotantes al lado) ===== */
+    .photo-stack{
+      position:absolute;
+      left:-250px;
+      right:auto;     /* “afuera” del sobre para que queden al lado */
+      top:55px;
+      width: 260px;
+      display:grid;
+      gap:14px;
+      z-index: 12;      /* encima del sobre */
+    }
+
+    @media (max-width: 980px){
+      /* En pantallas pequeñas, bajan debajo del sobre */
+      .photo-stack{
+        position:relative;
+        right:auto;
+        top:auto;
+        margin-top:16px;
+        width:min(520px, 96vw);
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .photo-card{
+      background: rgba(255,255,255,.85);
+      backdrop-filter: blur(8px);
+      border:1px solid rgba(0,0,0,.10);
+      border-radius:18px;
+      box-shadow: 0 16px 26px rgba(0,0,0,.12);
+      overflow:hidden;
+      transform: rotate(1.2deg);
+    }
+    .photo-card:nth-child(2){
+      transform: rotate(-1.6deg);
+    }
+    .photo-card img{
+      width:100%;
+      height: 170px;
+      object-fit:cover;
+      display:block;
+    }
+    .photo-cap{
+      padding:10px 12px;
+      font-weight:900;
+      color:#111827;
+      font-size:.95rem;
+      border-top:1px solid rgba(0,0,0,.06);
+    }
+
+    /* Abierto */
+    .open .flap{ transform: rotateX(-165deg); }
+    .open .front{ z-index: 2; }
+
+    .open .letter{
+      z-index: 11;
+      opacity:1;
+      visibility:visible;
+      pointer-events:auto;
+      transform: translate(-50%, -45%);
+      transition: transform 900ms cubic-bezier(.2,.8,.2,1), opacity 400ms ease, visibility 0ms;
+    }
+
+    .open .seal{
+      opacity:0;
+      pointer-events:none;
+      transform: translate(-50%, -50%) scale(.85);
+    }
+    .open .tap-hint{
+      opacity:0;
+      transform: translateX(-50%) translateY(10px);
+      pointer-events:none;
+    }
+
+    /* Botón cerrar */
+    .close{
+      position:absolute;
+      left:18px;
+      top:18px;
+      z-index: 20;
+      border:none;
+      cursor:pointer;
+      border-radius:999px;
+      padding:10px 12px;
+      background:#111827;
+      color:#fff;
+      font-weight:900;
+      box-shadow: 0 12px 18px rgba(17,24,39,.20);
+      display:none;
+    }
+    .open .close{ display:inline-flex; }
+
+    /* Serpentina */
+    .streamer{
+      position:fixed;
+      top:-10px;
+      width: 10px;
+      height: 140px;
+      border-radius: 999px;
+      opacity:.95;
+      z-index: 9999;
+      animation: streamerFall linear forwards;
+      filter: drop-shadow(0 10px 10px rgba(0,0,0,.10));
+    }
+    @keyframes streamerFall{
+      to{ transform: translateY(115vh) rotate(800deg); }
+    }
+
+    /* Confeti */
+    .confetti{
+      position:fixed;
+      top:-12px;
+      width:10px;
+      height:10px;
+      border-radius:2px;
+      opacity:.95;
+      z-index: 9999;
+      animation: confFall linear forwards;
+    }
+    @keyframes confFall{
+      to{ transform: translateY(110vh) rotate(720deg); }
+    }
+
+    .footer{
+      position:fixed;
+      left:14px;
+      bottom:12px;
+      z-index: 40;
+      color: rgba(17,24,39,.65);
+      font-weight:700;
+      font-size:.95rem;
+      background: rgba(255,255,255,.55);
+      backdrop-filter: blur(8px);
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:999px;
+      padding:8px 12px;
+      box-shadow: var(--shadow2);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Reproductor MP4 con letra (arriba derecha) -->
+  <aside class="top-right-player">
+    <div class="title">
+      <span>🎵 Canción con letra</span>
+      <span style="font-weight:800; color:var(--muted); font-size:.92rem;">MP4</span>
+    </div>
+    <div class="hint">Revisa <b>assets/cancion.mp4</b>.</div>
+    <video id="lyricVideo" controls preload="metadata">
+      <source src="assets/cancion.mp4" type="video/mp4" />
+      Tu navegador no soporta video.
+    </video>
+  </aside>
+
+  <div class="stage">
+    <div class="envelope-wrap">
+      <button class="close" id="closeBtn">✖ Cerrar</button>
+
+      <section class="envelope" id="envelope">
+        <div class="env-base"></div>
+        <div class="flap"></div>
+
+        <div class="front">
+          <div class="tri-left"></div>
+          <div class="tri-right"></div>
+          <div class="tri-bottom"></div>
+        </div>
+
+        <div class="seal" id="seal" title="Abrir carta">
+          <div class="heart">💖</div>
+        </div>
+        <div class="tap-hint" id="hint">Toca el corazón para abrir la carta 💌</div>
+
+        <!-- Carta -->
+        <article class="letter" id="letter">
+          <h1>Feliz cumpleaños, <span>Mami</span> </h1>
+
+          <p>
+            Hoy quería regalarte algo distinto: una carta hecha con todo mi cariño y hecha con el conocimiento que eh adquirido.
+            A veces uno vive tan rápido que se le olvida decir lo importante pero yo no quiero
+            que pase este día sin recordarte lo importante que eres.
+          </p>
+
+          <p>
+            Gracias por tu amor por tus palabras, por tus cuidados, por tu paciencia,
+            por tu forma de estar inlcuso cuando yo no correspondia adecuadamente. Gracias por ser mi apoyo, mi hogar,
+            y la persona que siempre ha querido lo mejor para mí.
+          </p>
+
+          <p>
+            Te admiro por todo lo que has construido y por la fuerza con la que sigues adelante.
+            Tu amor ah signficado todo para mi y Si hoy soy quien soy, es gracias por ti.
+          </p>
+
+          <div class="quote">
+            “Si pudiera darte un regalo en un futuro seria que jamas te debas de preocupar de nada mas en unos años”
+          </div>
+
+          <p>
+            En este nuevo año de vida te deseo salud, tranquilidad, alegría y muchos momentos bonitos.
+            Que la vida te devuelva con amor todo lo que tú das. Y que nunca dudes de algo:
+            eres una mujer increíble, y yo te amo con todo mi corazón.
+          </p>
+
+          <p>Gracias por existir, mamá. Gracias por tanto.</p>
+
+          <div class="sig">— Con amor,Tu hijo el futuro Ingeniero 💛</div>
+        </article>
+
+        <!-- FOTOS flotantes al lado del sobre/carta -->
+        <div class="photo-stack" aria-label="Fotos">
+          <div class="photo-card">
+            <img src="assets/foto2.jpeg" alt="Foto 1 con mamá">
+            <div class="photo-cap">Desde pequeño Niño de mama</div>
+          </div>
+          <div class="photo-card">
+            <img src="assets/foto1.jpeg" alt="Foto 2 con mamá">
+            <div class="photo-cap">Nuestra ultima travesia juntos</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="footer">Hecho con Mucho Amor 💛</div>
+
+  <script>
+    const envelope = document.getElementById("envelope");
+    const seal = document.getElementById("seal");
+    const closeBtn = document.getElementById("closeBtn");
+    const hint = document.getElementById("hint");
+    const lyricVideo = document.getElementById("lyricVideo");
+
+    let opened = false;
+
+    function openEnvelope(){
+      if(opened) return;
+      opened = true;
+      envelope.classList.add("open");
+      lanzarSerpentina();
+      lanzarConfeti();
+      // Si quieres que arranque el video al abrir:
+      // lyricVideo.play().catch(()=>{});
+    }
+
+    function closeEnvelope(){
+      opened = false;
+      envelope.classList.remove("open");
+      try { lyricVideo.pause(); } catch(e){}
+    }
+
+    seal.addEventListener("click", openEnvelope);
+    hint.addEventListener("click", openEnvelope);
+    closeBtn.addEventListener("click", closeEnvelope);
+
+    function lanzarSerpentina(){
+      const n = 18;
+      for(let i=0;i<n;i++){
+        const s = document.createElement("div");
+        s.className = "streamer";
+        s.style.left = (Math.random()*100) + "vw";
+        s.style.background = `linear-gradient(180deg,
+          hsl(${Math.random()*360}, 95%, 55%),
+          hsl(${Math.random()*360}, 95%, 55%))`;
+        s.style.animationDuration = (Math.random()*1.7 + 2.3) + "s";
+        s.style.width = (Math.random()*8 + 8) + "px";
+        s.style.height = (Math.random()*120 + 90) + "px";
+        document.body.appendChild(s);
+        setTimeout(()=>s.remove(), 4800);
+      }
+    }
+
+    function lanzarConfeti(){
+      const cantidad = 80;
+      for(let i=0;i<cantidad;i++){
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = (Math.random()*100) + "vw";
+        c.style.backgroundColor = `hsl(${Math.random()*360}, 95%, 55%)`;
+        c.style.animationDuration = (Math.random()*2.6 + 2.0) + "s";
+        c.style.transform = `translateY(0) rotate(${Math.random()*360}deg)`;
+        c.style.width = (Math.random()*7 + 7) + "px";
+        c.style.height = (Math.random()*7 + 7) + "px";
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(), 5200);
+      }
+    }
+  </script>
+</body>
+</html>
